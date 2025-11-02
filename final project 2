@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content=""width=device-width, inital-scale="1.0">
+<title>Contact us | vaishanvi's grocery world</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!--navigation bar-->
+<nav class="navbar">
+    <h1>Vaishanvi's grocery World</h1>
+    <ul>
+    <li><A href="/">home</A></li>
+    <li><A href="/products">Products</A></li>
+    <li><A href="/contact" class="active">contact us</A></li>
+    </ul>
+</nav>
+
+<!-- contact section -->
+<section class="contact-container">
+<h2> contact us</h2>
+<p> have a question or feedback? we'd love to hear form you!</p>
+
+<form action="/send-message" method="post">
+<label for="name">Your Name:</label>
+<input type="text" id="name" name="name" required>
+
+<label for="email">Your email:</label>
+<input type="email" id="email" name="email" required>
+
+<label for="message">Your message:</label>
+<textarea id="message" name="message" rows="5" required></textarea>
+
+<button type="submit">Send message</button>
+</form>
+</section>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+server.js
+
+
+
+//import necessary modules
+const express = require("express");
+const mysql = require("mysql");
+const path = require("path");
+const bodyParser = require("body-parser");
+
+const app = express();
+const port = 3000;
+
+//middleware
+app.use(bodyParser.urlencoded({ extended: true}));
+app.use(express.static(path.join(__dirname, "public")));
+
+//create MySSQl connection
+const db = mysql.createConnection({
+host:"localhost",
+user:"root",   //change if needed
+password:"Dragonoid796@",  //your mysql password
+database:"grocery~_db"   
+});
+
+//conect to Mysql
+db.connect((err) =>{
+if(err) throw err;
+console.log("Mysql connected sucessfully");
+});
+
+//route for cantact page
+app.get("/contact", (req,res) => {
+res.sendFile(path.join(__dirname, "public","contact.html"));
+});
+
+//handle form submisson
+app.post("/send-message", (req,res) => {
+const {name, email, message} = req.body;
+
+//insert into database
+const sql = "insert into contact_messages (name, email, message) Values (?, ?, ?)";
+db.query(sql, [name, email, message], (err, result) => {
+if (err) throw err;
+console.log("message saved:", result);
+res.send(`
+<h2>Thank you, ${name}! your message has been sent successfully.</h2>
+<a href="/contact"> go back to contact page</a>
+`);
+});
+});
+
+//start the server
+app.listen(port,() => {
+console.log(`server running on http://localhost:${port}`);
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
